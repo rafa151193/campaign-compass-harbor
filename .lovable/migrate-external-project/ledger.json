@@ -1,0 +1,40 @@
+{
+  "scope": "Frontend for existing Express Adega API; no backend or identity migration requested",
+  "capabilities": [
+    {
+      "capability": "API contracts",
+      "source": "adega-api.zip",
+      "outcome": "preserve",
+      "status": "verified with contract tests and controlled HTTP responses",
+      "next_action": "Verify against live API once provided"
+    },
+    {
+      "capability": "database and auth identities",
+      "source": "MongoDB and JWT API",
+      "outcome": "retain external backend",
+      "status": "out of scope",
+      "next_action": "No database migration"
+    },
+    {
+      "capability": "live verification",
+      "source": "external API",
+      "outcome": "connect",
+      "status": "pending",
+      "next_action": "Public API address and working test account required"
+    },
+    {
+      "capability": "catalog, zones, harmonizations, item CRUD, reviews, auth forms and profile",
+      "source": "attached specification",
+      "outcome": "frontend implemented",
+      "status": "verified with controlled API responses",
+      "next_action": "Live API verification pending"
+    },
+    {
+      "capability": "cross-origin access",
+      "source": "src/app.js has no CORS handling",
+      "outcome": "retain API unchanged",
+      "status": "external action may be required",
+      "next_action": "API host must allow the frontend origin, Authorization header, JSON and GET/POST/PUT/DELETE/OPTIONS"
+    }
+  ]
+}

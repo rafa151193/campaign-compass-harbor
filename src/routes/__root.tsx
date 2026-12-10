@@ -10,6 +10,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SmoothScroll } from "@/components/ui-custom/SmoothScroll";
+import { useLocation } from "@tanstack/react-router";
 import { BRAND } from "@/lib/brand";
 
 import appCss from "../styles.css?url";
@@ -20,9 +21,7 @@ function NotFoundComponent() {
       <div className="relative z-10 max-w-md text-center">
         <h1 className="font-display text-8xl text-gradient">404</h1>
         <h2 className="mt-4 text-xl text-foreground">Off the map</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          That page isn't part of {BRAND.name}.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">That page isn't part of {BRAND.name}.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -36,14 +35,16 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4">
       <div className="relative z-10 max-w-md text-center">
         <h1 className="font-display text-3xl text-foreground">Something snapped</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : "An unexpected error occurred."}
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -80,7 +81,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: `${BRAND.tagline} — ${BRAND.name}` },
       { name: "twitter:description", content: BRAND.description },
-
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Urbanist:wght@300;400;500;600;700;800&family=Epilogue:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Urbanist:wght@300;400;500;600;700;800&family=Epilogue:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
       },
     ],
   }),
@@ -114,10 +114,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const isAdega = pathname === "/" || pathname.startsWith("/adega/");
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <SmoothScroll />
+        {!isAdega && <SmoothScroll />}
         <Outlet />
         <Toaster
           position="bottom-right"
